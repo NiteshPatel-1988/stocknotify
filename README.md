@@ -4,7 +4,7 @@ Let customers subscribe for an email alert when an out-of-stock WooCommerce prod
 
 | | |
 |---|---|
-| Version | 1.1.0 |
+| Version | 1.2.0 |
 | Requires WordPress | 6.2+ |
 | Tested up to | 7.1 |
 | Requires PHP | 7.4+ |

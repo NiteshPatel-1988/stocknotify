@@ -4,7 +4,7 @@ Tags: woocommerce, back in stock, stock notification, out of stock, email notifi
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,15 +74,19 @@ In a dedicated database table (`{prefix}stocknotify_subscribers`) created on act
 
 1. Subscription form on an out-of-stock product page.
 2. "Waitlist" column on the Products list showing how many customers are waiting for each product.
+3. Subscribers tab under WooCommerce > StockNotify, with search, Pending/Notified filters, bulk delete and CSV export.
+4. Settings tab to customize the form text and turn automatic placement on or off.
+5. "Back in Stock Notify" block in the block editor.
 
 == Changelog ==
 
-= Unreleased =
+= 1.2.0 =
+* New: WooCommerce > StockNotify screen with a Subscribers tab to view subscribers, search by email, filter by Pending or Notified, sort, delete and bulk delete.
+* New: Export subscribers to CSV (respects the current filter; protected against spreadsheet formula injection).
 * New: Settings tab to customize the form heading, placeholder, button text and success message, and to turn automatic placement off.
 * New: "Back in Stock Notify" block and `[stocknotify]` shortcode for manual placement, including block themes.
+* Fix: The Notify button now lines up with the email field.
 * Fix: Multiple forms on one page now get unique field ids.
-* New: WooCommerce > StockNotify screen to view subscribers with search, status filters, sorting, delete and bulk delete.
-* New: Export subscribers to CSV (respects the current filter; protected against spreadsheet formula injection).
 
 = 1.1.0 =
 * New: "Waitlist" column on the WooCommerce Products list showing the number of customers waiting for each product (including its variations). Visible only to users who can edit products.
@@ -103,6 +107,9 @@ In a dedicated database table (`{prefix}stocknotify_subscribers`) created on act
 * Automatic email notification, sent to subscribers when a product or variation comes back in stock.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds a Subscribers screen with CSV export, a Settings tab, and a block and shortcode for placing the form. Safe to update; the form looks and behaves the same until you change a setting.
 
 = 1.1.0 =
 Adds a Waitlist column, privacy export/erase support, rate limiting and several fixes. Safe to update; no settings change.
