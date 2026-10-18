@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: StockNotify 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/stocknotify\n"
-"POT-Creation-Date: 2026-10-08T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-10-18T11:22:34+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -13,6 +13,10 @@ msgstr ""
 "X-Domain: stocknotify\n"
 
 #. Plugin Name of the plugin
+#: includes/class-stocknotify-subscribers-page.php:57
+#: includes/class-stocknotify-subscribers-page.php:58
+#: includes/class-stocknotify-subscribers-page.php:192
+#: includes/class-stocknotify-subscribers-page.php:224
 msgid "StockNotify"
 msgstr ""
 
@@ -28,8 +32,34 @@ msgstr ""
 msgid "https://github.com/NiteshPatel-1988"
 msgstr ""
 
-#: includes/class-stocknotify.php:92
-msgid "StockNotify requires WooCommerce to be installed and active."
+#. title of block
+msgctxt "block title"
+msgid "Back in Stock Notify"
+msgstr ""
+
+#. description of block
+msgctxt "block description"
+msgid "Let customers subscribe for an email when an out-of-stock product is back in stock."
+msgstr ""
+
+#. keywords of block
+msgctxt "block keyword"
+msgid "stock"
+msgstr ""
+
+#. keywords of block
+msgctxt "block keyword"
+msgid "notify"
+msgstr ""
+
+#. keywords of block
+msgctxt "block keyword"
+msgid "waitlist"
+msgstr ""
+
+#. keywords of block
+msgctxt "block keyword"
+msgid "back in stock"
 msgstr ""
 
 #: includes/class-stocknotify-admin.php:65
@@ -59,12 +89,8 @@ msgid "You are already subscribed to be notified about this product."
 msgstr ""
 
 #: includes/class-stocknotify-ajax.php:89
-#: includes/class-stocknotify-public.php:58
+#: includes/class-stocknotify-public.php:75
 msgid "Something went wrong. Please try again."
-msgstr ""
-
-#: includes/class-stocknotify-ajax.php:92
-msgid "You will be notified by email when this product is back in stock."
 msgstr ""
 
 #: includes/class-stocknotify-email.php:39
@@ -106,6 +132,7 @@ msgstr ""
 #. translators: %s: list of available placeholder tags
 #: includes/class-stocknotify-email.php:217
 #: includes/class-stocknotify-email.php:226
+#, php-format
 msgid "Available placeholders: %s"
 msgstr ""
 
@@ -143,10 +170,14 @@ msgid "StockNotify subscriptions"
 msgstr ""
 
 #: includes/class-stocknotify-privacy.php:87
+#: includes/class-stocknotify-subscribers-page.php:294
+#: includes/class-stocknotify-subscribers-table.php:62
 msgid "Product"
 msgstr ""
 
 #: includes/class-stocknotify-privacy.php:91
+#: includes/class-stocknotify-subscribers-page.php:298
+#: includes/class-stocknotify-subscribers-table.php:63
 msgid "Status"
 msgstr ""
 
@@ -162,28 +193,178 @@ msgstr ""
 msgid "Back-in-stock subscriptions"
 msgstr ""
 
-#: includes/class-stocknotify-public.php:56
+#: includes/class-stocknotify-public.php:73
 msgid "Please enter your email address."
 msgstr ""
 
-#: includes/class-stocknotify-public.php:57
+#: includes/class-stocknotify-public.php:74
 msgid "Submitting…"
 msgstr ""
 
-#: templates/subscription-form.php:31
+#: includes/class-stocknotify-settings.php:44
 msgid "Notify me when this product is back in stock"
 msgstr ""
 
-#: templates/subscription-form.php:47
-msgid "Your email address"
-msgstr ""
-
-#: templates/subscription-form.php:53
+#: includes/class-stocknotify-settings.php:45
 msgid "Enter your email"
 msgstr ""
 
-#: templates/subscription-form.php:57
+#: includes/class-stocknotify-settings.php:46
 msgid "Notify Me"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:47
+msgid "You will be notified by email when this product is back in stock."
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:106
+#: includes/class-stocknotify-subscribers-page.php:143
+msgid "Settings"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:152
+msgid "Subscription form"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:159
+msgid "Automatic placement"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:165
+msgid "Show the form automatically on product pages"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:166
+msgid "Turn this off if you place the form yourself with the block or the [stocknotify] shortcode."
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:171
+msgid "Heading"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:172
+msgid "Email placeholder"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:173
+msgid "Button text"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:174
+msgid "Success message"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:223
+msgid "Customize the text customers see. Leave a field empty to use the default."
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:286
+msgid "Place the form yourself"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:288
+msgid "Use the \"Back in Stock Notify\" block in the block editor or the Site Editor, or add this shortcode:"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:290
+msgid "for the current product, or"
+msgstr ""
+
+#: includes/class-stocknotify-settings.php:292
+msgid "The form only appears for out-of-stock products, and for variable products only when an out-of-stock variation is selected."
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:142
+msgid "Subscribers"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:146
+msgid "StockNotify sections"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:184
+msgid "Sorry, you are not allowed to access this page."
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:225
+msgid "Export CSV"
+msgstr ""
+
+#. translators: %s: number of subscriptions deleted.
+#: includes/class-stocknotify-subscribers-page.php:237
+#, php-format
+msgid "%s subscription deleted."
+msgid_plural "%s subscriptions deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-stocknotify-subscribers-page.php:254
+msgid "Search emails"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:267
+msgid "Sorry, you are not allowed to export subscribers."
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:293
+#: includes/class-stocknotify-subscribers-table.php:61
+msgid "Email"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:295
+msgid "Variation"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:296
+msgid "Product ID"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:297
+msgid "Variation ID"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:299
+#: includes/class-stocknotify-subscribers-table.php:64
+msgid "Subscribed"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-page.php:300
+#: includes/class-stocknotify-subscribers-table.php:65
+#: includes/class-stocknotify-subscribers-table.php:105
+#: includes/class-stocknotify-subscribers-table.php:239
+msgid "Notified"
+msgstr ""
+
+#. translators: %d: product ID.
+#: includes/class-stocknotify-subscribers-page.php:370
+#, php-format
+msgid "Deleted product #%d"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-table.php:90
+#: includes/class-stocknotify-subscribers-table.php:203
+msgid "Delete"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-table.php:103
+msgid "All"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-table.php:104
+#: includes/class-stocknotify-subscribers-table.php:240
+msgid "Pending"
+msgstr ""
+
+#: includes/class-stocknotify-subscribers-table.php:167
+msgid "No subscribers found."
+msgstr ""
+
+#: includes/class-stocknotify.php:102
+msgid "StockNotify requires WooCommerce to be installed and active."
+msgstr ""
+
+#: templates/subscription-form.php:48
+msgid "Your email address"
 msgstr ""
 
 #: templates/email/back-in-stock.php:24
@@ -195,6 +376,7 @@ msgstr ""
 #. translators: %s: product name
 #: templates/email/back-in-stock.php:34
 #: templates/email/plain/back-in-stock.php:24
+#, php-format
 msgid "The product you were waiting for, %s, is back in stock."
 msgstr ""
 
@@ -209,4 +391,16 @@ msgstr ""
 
 #: templates/email/plain/back-in-stock.php:28
 msgid "Shop now:"
+msgstr ""
+
+#: blocks/notify-form/editor.js:32
+msgid "Leave at 0 to use the current product (for example inside a single product template)."
+msgstr ""
+
+#: blocks/notify-form/editor.js:43
+msgid "Back in Stock Notify"
+msgstr ""
+
+#: blocks/notify-form/editor.js:47
+msgid "Customers see the email form here when the product is out of stock."
 msgstr ""
