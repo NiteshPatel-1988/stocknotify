@@ -79,7 +79,7 @@ class Stocknotify_Settings {
 	 * Set up hooks.
 	 */
 	public function __construct() {
-		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_init', array( $this, 'redirect_legacy_url' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_filter( 'option_page_capability_' . self::SLUG, array( $this, 'capability' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( STOCKNOTIFY_PLUGIN_FILE ), array( $this, 'action_links' ) );
@@ -101,7 +101,7 @@ class Stocknotify_Settings {
 	 * @return array
 	 */
 	public function action_links( $links ) {
-		$url = admin_url( 'admin.php?page=' . self::SLUG );
+		$url = self::tab_url();
 
 		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'stocknotify' ) . '</a>' );
 
@@ -109,17 +109,28 @@ class Stocknotify_Settings {
 	}
 
 	/**
-	 * Add the submenu under WooCommerce.
+	 * URL of the Settings tab on the StockNotify page.
+	 *
+	 * @return string
 	 */
-	public function register_menu() {
-		add_submenu_page(
-			'woocommerce',
-			__( 'StockNotify Settings', 'stocknotify' ),
-			__( 'StockNotify Settings', 'stocknotify' ),
-			Stocknotify_Subscribers_Page::CAPABILITY,
-			self::SLUG,
-			array( $this, 'render' )
+	public static function tab_url() {
+		return add_query_arg(
+			array(
+				'page' => Stocknotify_Subscribers_Page::SLUG,
+				'tab'  => 'settings',
+			),
+			admin_url( 'admin.php' )
 		);
+	}
+
+	/**
+	 * Send the old stand-alone settings URL to the Settings tab.
+	 */
+	public function redirect_legacy_url() {
+		if ( isset( $_GET['page'] ) && self::SLUG === sanitize_key( wp_unslash( $_GET['page'] ) ) && current_user_can( Stocknotify_Subscribers_Page::CAPABILITY ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- redirect only, no state change.
+			wp_safe_redirect( self::tab_url() );
+			exit;
+		}
 	}
 
 	/**
@@ -255,33 +266,31 @@ class Stocknotify_Settings {
 	}
 
 	/**
-	 * Output the settings page.
+	 * Output the Settings tab content (called from the StockNotify page).
 	 */
-	public function render() {
+	public static function render_tab() {
 		if ( ! current_user_can( Stocknotify_Subscribers_Page::CAPABILITY ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'stocknotify' ), 403 );
+			return;
 		}
+
+		settings_errors();
 		?>
-		<div class="wrap">
-			<h1><?php esc_html_e( 'StockNotify Settings', 'stocknotify' ); ?></h1>
+		<form method="post" action="options.php">
+			<?php
+			settings_fields( self::SLUG );
+			do_settings_sections( self::SLUG );
+			submit_button();
+			?>
+		</form>
 
-			<form method="post" action="options.php">
-				<?php
-				settings_fields( self::SLUG );
-				do_settings_sections( self::SLUG );
-				submit_button();
-				?>
-			</form>
-
-			<h2><?php esc_html_e( 'Place the form yourself', 'stocknotify' ); ?></h2>
-			<p>
-				<?php esc_html_e( 'Use the "Back in Stock Notify" block in the block editor or the Site Editor, or add this shortcode:', 'stocknotify' ); ?>
-			</p>
-			<p><code>[stocknotify]</code> <?php esc_html_e( 'for the current product, or', 'stocknotify' ); ?> <code>[stocknotify product_id="123"]</code></p>
-			<p class="description">
-				<?php esc_html_e( 'The form only appears for out-of-stock products, and for variable products only when an out-of-stock variation is selected.', 'stocknotify' ); ?>
-			</p>
-		</div>
+		<h2><?php esc_html_e( 'Place the form yourself', 'stocknotify' ); ?></h2>
+		<p>
+			<?php esc_html_e( 'Use the "Back in Stock Notify" block in the block editor or the Site Editor, or add this shortcode:', 'stocknotify' ); ?>
+		</p>
+		<p><code>[stocknotify]</code> <?php esc_html_e( 'for the current product, or', 'stocknotify' ); ?> <code>[stocknotify product_id="123"]</code></p>
+		<p class="description">
+			<?php esc_html_e( 'The form only appears for out-of-stock products, and for variable products only when an out-of-stock variation is selected.', 'stocknotify' ); ?>
+		</p>
 		<?php
 	}
 }

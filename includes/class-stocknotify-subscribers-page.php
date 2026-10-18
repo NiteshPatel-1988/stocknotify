@@ -54,7 +54,7 @@ class Stocknotify_Subscribers_Page {
 	public function register_menu() {
 		$hook = add_submenu_page(
 			'woocommerce',
-			__( 'StockNotify Subscribers', 'stocknotify' ),
+			__( 'StockNotify', 'stocknotify' ),
 			__( 'StockNotify', 'stocknotify' ),
 			self::CAPABILITY,
 			self::SLUG,
@@ -71,6 +71,10 @@ class Stocknotify_Subscribers_Page {
 	 */
 	public function on_load() {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		if ( 'settings' === $this->current_tab() ) {
 			return;
 		}
 
@@ -117,6 +121,42 @@ class Stocknotify_Subscribers_Page {
 	}
 
 	/**
+	 * Current tab: `subscribers` (default) or `settings`.
+	 *
+	 * @return string
+	 */
+	private function current_tab() {
+		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		return 'settings' === $tab ? 'settings' : 'subscribers';
+	}
+
+	/**
+	 * Output the page heading and tab navigation.
+	 *
+	 * @param string $tab Active tab.
+	 */
+	private function render_tabs( $tab ) {
+		$base = admin_url( 'admin.php?page=' . self::SLUG );
+		$tabs = array(
+			'subscribers' => array( __( 'Subscribers', 'stocknotify' ), $base ),
+			'settings'    => array( __( 'Settings', 'stocknotify' ), add_query_arg( 'tab', 'settings', $base ) ),
+		);
+
+		echo '<nav class="nav-tab-wrapper" aria-label="' . esc_attr__( 'StockNotify sections', 'stocknotify' ) . '">';
+		foreach ( $tabs as $key => $data ) {
+			printf(
+				'<a href="%1$s" class="nav-tab%2$s"%3$s>%4$s</a>',
+				esc_url( $data[1] ),
+				$key === $tab ? ' nav-tab-active' : '',
+				$key === $tab ? ' aria-current="page"' : '',
+				esc_html( $data[0] )
+			);
+		}
+		echo '</nav>';
+	}
+
+	/**
 	 * Read the status filter from the request (read-only, whitelisted).
 	 *
 	 * @return string `pending`, `notified` or an empty string.
@@ -140,8 +180,25 @@ class Stocknotify_Subscribers_Page {
 	 * Output the page.
 	 */
 	public function render() {
-		if ( ! current_user_can( self::CAPABILITY ) || ! $this->table ) {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'stocknotify' ), 403 );
+		}
+
+		$tab = $this->current_tab();
+
+		if ( 'settings' === $tab ) {
+			?>
+			<div class="wrap">
+				<h1><?php esc_html_e( 'StockNotify', 'stocknotify' ); ?></h1>
+				<?php $this->render_tabs( $tab ); ?>
+				<?php Stocknotify_Settings::render_tab(); ?>
+			</div>
+			<?php
+			return;
+		}
+
+		if ( ! $this->table ) {
+			return;
 		}
 
 		$status = $this->current_status();
@@ -164,9 +221,11 @@ class Stocknotify_Subscribers_Page {
 		$this->table->prepare_items();
 		?>
 		<div class="wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'StockNotify Subscribers', 'stocknotify' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'StockNotify', 'stocknotify' ); ?></h1>
 			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'stocknotify' ); ?></a>
 			<hr class="wp-header-end">
+
+			<?php $this->render_tabs( $tab ); ?>
 
 			<?php if ( $deleted > 0 ) : ?>
 				<div class="notice notice-success is-dismissible">
