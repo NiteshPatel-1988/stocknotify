@@ -161,12 +161,12 @@ class Stocknotify_Email extends WC_Email {
 		return wc_get_template_html(
 			$this->template_html,
 			array(
-				'product'             => $product,
-				'email_heading'       => $this->get_heading(),
-				'additional_content'  => $this->get_additional_content(),
-				'sent_to_admin'       => false,
-				'plain_text'          => false,
-				'email'               => $this,
+				'product'            => $product,
+				'email_heading'      => $this->get_heading(),
+				'additional_content' => $this->get_additional_content(),
+				'sent_to_admin'      => false,
+				'plain_text'         => false,
+				'email'              => $this,
 			),
 			$this->template_path,
 			$this->template_base
@@ -186,12 +186,12 @@ class Stocknotify_Email extends WC_Email {
 		return wc_get_template_html(
 			$this->template_plain,
 			array(
-				'product'             => $product,
-				'email_heading'       => $this->get_heading(),
-				'additional_content'  => $this->get_additional_content(),
-				'sent_to_admin'       => false,
-				'plain_text'          => true,
-				'email'               => $this,
+				'product'            => $product,
+				'email_heading'      => $this->get_heading(),
+				'additional_content' => $this->get_additional_content(),
+				'sent_to_admin'      => false,
+				'plain_text'         => true,
+				'email'              => $this,
 			),
 			$this->template_path,
 			$this->template_base
@@ -203,13 +203,13 @@ class Stocknotify_Email extends WC_Email {
 	 */
 	public function init_form_fields() {
 		$this->form_fields = array(
-			'enabled'             => array(
+			'enabled'            => array(
 				'title'   => __( 'Enable/Disable', 'stocknotify' ),
 				'type'    => 'checkbox',
 				'label'   => __( 'Enable this email notification', 'stocknotify' ),
 				'default' => 'yes',
 			),
-			'subject'             => array(
+			'subject'            => array(
 				'title'       => __( 'Subject', 'stocknotify' ),
 				'type'        => 'text',
 				'desc_tip'    => true,
@@ -218,7 +218,7 @@ class Stocknotify_Email extends WC_Email {
 				'placeholder' => $this->subject,
 				'default'     => '',
 			),
-			'heading'             => array(
+			'heading'            => array(
 				'title'       => __( 'Email heading', 'stocknotify' ),
 				'type'        => 'text',
 				'desc_tip'    => true,
@@ -227,7 +227,7 @@ class Stocknotify_Email extends WC_Email {
 				'placeholder' => $this->heading,
 				'default'     => '',
 			),
-			'additional_content'  => array(
+			'additional_content' => array(
 				'title'       => __( 'Additional content', 'stocknotify' ),
 				'description' => __( 'Text to appear below the main email content.', 'stocknotify' ),
 				'css'         => 'width:400px; height: 75px;',
@@ -236,7 +236,7 @@ class Stocknotify_Email extends WC_Email {
 				'default'     => $this->get_default_additional_content(),
 				'desc_tip'    => true,
 			),
-			'email_type'          => array(
+			'email_type'         => array(
 				'title'       => __( 'Email type', 'stocknotify' ),
 				'type'        => 'select',
 				'description' => __( 'Choose which format of email to send.', 'stocknotify' ),

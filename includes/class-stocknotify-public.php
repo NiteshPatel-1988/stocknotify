@@ -214,7 +214,7 @@ class Stocknotify_Public {
 	 * @param string $template File name inside templates/.
 	 * @param array  $args     Variables made available to the template as $args.
 	 */
-	private function render_template( $template, $args = array() ) {
+	private function render_template( $template, $args = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- $args is read by the included template.
 		$theme_override = locate_template( 'stocknotify/' . $template );
 		$path           = $theme_override ? $theme_override : STOCKNOTIFY_PLUGIN_DIR . 'templates/' . $template;
 

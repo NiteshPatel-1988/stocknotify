@@ -325,8 +325,9 @@ class Stocknotify_Subscribers_Page {
 				);
 			}
 
+			$fetched         = count( $rows );
 			$args['offset'] += self::EXPORT_BATCH;
-		} while ( count( $rows ) === self::EXPORT_BATCH );
+		} while ( self::EXPORT_BATCH === $fetched );
 
 		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 		exit;
