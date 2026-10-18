@@ -30,6 +30,8 @@ StockNotify adds a "Notify me when this product is back in stock" form to WooCom
 * AJAX submission with no page reload.
 * Duplicate-subscription protection and per-IP rate limiting.
 * A "StockNotify" screen under WooCommerce to browse subscribers, filter by Pending or Notified, search by email, delete, and export to CSV.
+* A settings page (WooCommerce > StockNotify Settings) to edit the form heading, placeholder, button text and success message.
+* A "Back in Stock Notify" block and a `[stocknotify]` shortcode to place the form anywhere, including block themes.
 * A "Waitlist" column on the WooCommerce Products list showing how many customers are waiting.
 * WordPress privacy tools support (personal data export and erase).
 * Automatic "back in stock" email sent to every pending subscriber as soon as a product or variation returns to stock.
@@ -60,6 +62,10 @@ Yes. As soon as WooCommerce marks a product or variation as back in stock, every
 
 Yes. It's a normal WooCommerce email, so it appears under WooCommerce > Settings > Emails, where you can change the subject, heading, additional text, and switch between HTML and plain text. To change the layout itself, copy `templates/email/back-in-stock.php` (and, for plain text, `templates/email/plain/back-in-stock.php`) from the plugin into `yourtheme/stocknotify/email/`.
 
+= How do I place the form myself? =
+
+Turn off "Show the form automatically on product pages" under WooCommerce > StockNotify Settings, then add the "Back in Stock Notify" block in the editor or the Site Editor, or use the `[stocknotify]` shortcode (`[stocknotify product_id="123"]` for a specific product). The form only appears for out-of-stock products.
+
 = Where are subscriptions stored? =
 
 In a dedicated database table (`{prefix}stocknotify_subscribers`) created on activation, separate from WooCommerce's own tables. You can browse, search, delete and export them to CSV under WooCommerce > StockNotify.
@@ -72,6 +78,9 @@ In a dedicated database table (`{prefix}stocknotify_subscribers`) created on act
 == Changelog ==
 
 = Unreleased =
+* New: Settings page to customize the form heading, placeholder, button text and success message, and to turn automatic placement off.
+* New: "Back in Stock Notify" block and `[stocknotify]` shortcode for manual placement, including block themes.
+* Fix: Multiple forms on one page now get unique field ids.
 * New: WooCommerce > StockNotify screen to view subscribers with search, status filters, sorting, delete and bulk delete.
 * New: Export subscribers to CSV (respects the current filter; protected against spreadsheet formula injection).
 

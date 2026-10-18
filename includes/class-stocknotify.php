@@ -85,6 +85,7 @@ class Stocknotify {
 		if ( is_admin() ) {
 			new Stocknotify_Admin();
 			new Stocknotify_Subscribers_Page();
+			new Stocknotify_Settings();
 		}
 	}
 

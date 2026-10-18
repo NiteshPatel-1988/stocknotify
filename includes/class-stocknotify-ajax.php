@@ -89,7 +89,7 @@ class Stocknotify_Ajax {
 			wp_send_json_error( array( 'message' => __( 'Something went wrong. Please try again.', 'stocknotify' ) ) );
 		}
 
-		wp_send_json_success( array( 'message' => __( 'You will be notified by email when this product is back in stock.', 'stocknotify' ) ) );
+		wp_send_json_success( array( 'message' => Stocknotify_Settings::get( 'success_message' ) ) );
 	}
 
 	/**

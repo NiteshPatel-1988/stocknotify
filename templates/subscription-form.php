@@ -14,6 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 $stocknotify_product_id = isset( $args['product_id'] ) ? absint( $args['product_id'] ) : 0;
 $stocknotify_hidden     = ! empty( $args['hidden'] );
+$stocknotify_email_id   = wp_unique_id( 'stocknotify-email-' );
 
 if ( ! $stocknotify_product_id ) {
 	return;
@@ -28,7 +29,7 @@ if ( $stocknotify_hidden ) {
 <div class="<?php echo esc_attr( $stocknotify_wrap_classes ); ?>" data-product-id="<?php echo esc_attr( $stocknotify_product_id ); ?>">
 	<p class="stocknotify-heading">
 		<span aria-hidden="true">&#128276;</span>
-		<?php esc_html_e( 'Notify me when this product is back in stock', 'stocknotify' ); ?>
+		<?php echo esc_html( Stocknotify_Settings::get( 'heading' ) ); ?>
 	</p>
 
 	<?php
@@ -43,18 +44,18 @@ if ( $stocknotify_hidden ) {
 		<input type="hidden" class="stocknotify-product-id" value="<?php echo esc_attr( $stocknotify_product_id ); ?>" />
 		<input type="hidden" class="stocknotify-variation-id" value="0" />
 
-		<label class="screen-reader-text" for="stocknotify-email-<?php echo esc_attr( $stocknotify_product_id ); ?>">
+		<label class="screen-reader-text" for="<?php echo esc_attr( $stocknotify_email_id ); ?>">
 			<?php esc_html_e( 'Your email address', 'stocknotify' ); ?>
 		</label>
 		<input
 			type="email"
-			id="stocknotify-email-<?php echo esc_attr( $stocknotify_product_id ); ?>"
+			id="<?php echo esc_attr( $stocknotify_email_id ); ?>"
 			class="stocknotify-email"
-			placeholder="<?php echo esc_attr__( 'Enter your email', 'stocknotify' ); ?>"
+			placeholder="<?php echo esc_attr( Stocknotify_Settings::get( 'placeholder' ) ); ?>"
 		/>
 
 		<button type="button" class="stocknotify-submit button">
-			<?php esc_html_e( 'Notify Me', 'stocknotify' ); ?>
+			<?php echo esc_html( Stocknotify_Settings::get( 'button_text' ) ); ?>
 		</button>
 
 		<span class="stocknotify-message" role="status" aria-live="polite"></span>

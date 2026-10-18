@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "stocknotify/notify-form",
+	"title": "Back in Stock Notify",
+	"category": "woocommerce",
+	"description": "Let customers subscribe for an email when an out-of-stock product is back in stock.",
+	"keywords": [ "stock", "notify", "waitlist", "back in stock" ],
+	"icon": "bell",
+	"textdomain": "stocknotify",
+	"attributes": {
+		"productId": {
+			"type": "integer",
+			"default": 0
+		}
+	},
+	"supports": {
+		"html": false,
+		"multiple": true
+	},
+	"editorScript": "stocknotify-block-editor"
+}

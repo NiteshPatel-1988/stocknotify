@@ -26,6 +26,8 @@ Let customers subscribe for an email alert when an out-of-stock WooCommerce prod
 - Duplicate-subscription protection and per-IP rate limiting.
 - "Waitlist" column on the WooCommerce Products list.
 - **WooCommerce > StockNotify** screen listing subscribers (email, product or variation, status, dates) with search, Pending/Notified filters, sorting, delete and bulk delete, plus a CSV export of the current filter.
+- **WooCommerce > StockNotify Settings** page to edit the form heading, placeholder, button text and success message, and to turn automatic placement on or off.
+- "Back in Stock Notify" block and `[stocknotify]` shortcode to place the form anywhere, including block themes. Use `[stocknotify product_id="123"]` for a specific product.
 - WordPress privacy tools support (personal data export and erase).
 - Automatic "back in stock" email to every pending subscriber, sent via WP-Cron so saving a product or processing an order is never slowed down.
 - The email is a standard WooCommerce email, editable under **WooCommerce > Settings > Emails**.
@@ -53,7 +55,8 @@ Subscriptions are stored in a dedicated table, `{prefix}stocknotify_subscribers`
 ```
 stocknotify.php      Plugin bootstrap
 uninstall.php        Cleanup on uninstall
-includes/            Core, admin, AJAX, DB, email, notifier, privacy classes
+includes/            Core, admin, settings, AJAX, DB, email, notifier, privacy classes
+blocks/              "Back in Stock Notify" block (block.json and editor script)
 frontend/            Public CSS and JS
 templates/           Subscription form and email templates
 languages/           Translation template (.pot)
@@ -66,4 +69,4 @@ languages/           Translation template (.pot)
 
 ## Roadmap
 
-- Settings page and a block/shortcode for placing the form.
+- Double opt-in confirmation email.

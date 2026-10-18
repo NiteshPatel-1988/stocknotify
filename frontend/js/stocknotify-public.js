@@ -26,7 +26,14 @@
 	 * @return {jQuery}
 	 */
 	function findWrap( $variationsForm ) {
-		return $variationsForm.closest( '.summary, .product' ).find( '.stocknotify-form-wrap' ).first();
+		var $wrap = $variationsForm.closest( '.summary, .product' ).find( '.stocknotify-form-wrap' ).first();
+
+		// A form placed elsewhere with the block or shortcode: match it by product id.
+		if ( ! $wrap.length ) {
+			$wrap = $( '.stocknotify-form-wrap[data-product-id="' + parseInt( $variationsForm.data( 'product_id' ), 10 ) + '"]' ).first();
+		}
+
+		return $wrap;
 	}
 
 	$( document ).on( 'found_variation', '.variations_form', function ( event, variation ) {
