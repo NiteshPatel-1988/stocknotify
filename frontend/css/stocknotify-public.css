@@ -18,13 +18,27 @@
 .stocknotify-form {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
+	align-items: stretch;
 	gap: 0.5em;
+}
+
+.stocknotify-email,
+.stocknotify-submit {
+	box-sizing: border-box;
+	margin: 0;
+	min-height: 2.75em;
+	line-height: 1.4;
 }
 
 .stocknotify-email {
 	flex: 1 1 220px;
 	padding: 0.5em 0.75em;
+}
+
+.stocknotify-submit {
+	flex: 0 0 auto;
+	padding: 0.5em 1.25em;
+	cursor: pointer;
 }
 
 .stocknotify-message {
