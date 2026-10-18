@@ -25,6 +25,7 @@ Let customers subscribe for an email alert when an out-of-stock WooCommerce prod
 - AJAX submission with no page reload.
 - Duplicate-subscription protection and per-IP rate limiting.
 - "Waitlist" column on the WooCommerce Products list.
+- **WooCommerce > StockNotify** screen listing subscribers (email, product or variation, status, dates) with search, Pending/Notified filters, sorting, delete and bulk delete, plus a CSV export of the current filter.
 - WordPress privacy tools support (personal data export and erase).
 - Automatic "back in stock" email to every pending subscriber, sent via WP-Cron so saving a product or processing an order is never slowed down.
 - The email is a standard WooCommerce email, editable under **WooCommerce > Settings > Emails**.
@@ -65,4 +66,4 @@ languages/           Translation template (.pot)
 
 ## Roadmap
 
-- Admin screen to browse subscribers and see who was notified.
+- Settings page and a block/shortcode for placing the form.

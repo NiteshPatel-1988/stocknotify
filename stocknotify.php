@@ -33,6 +33,7 @@ require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-ajax.php';
 require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-public.php';
 require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-notifier.php';
 require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-admin.php';
+require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-subscribers-page.php';
 require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-privacy.php';
 require STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify.php';
 

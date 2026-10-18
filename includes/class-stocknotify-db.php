@@ -223,4 +223,145 @@ class Stocknotify_DB {
 
 		return false !== $result;
 	}
+
+	/**
+	 * Columns the subscribers list may be sorted by.
+	 *
+	 * @return string[]
+	 */
+	public static function sortable_columns() {
+		return array( 'email', 'status', 'created_at', 'notified_at' );
+	}
+
+	/**
+	 * Build the WHERE clause shared by the list and count queries.
+	 *
+	 * @param array $args Query args (`status`, `search`).
+	 * @return array Two items: SQL string and prepare() parameters.
+	 */
+	private static function build_where( $args ) {
+		global $wpdb;
+
+		$clauses = array();
+		$params  = array();
+
+		if ( ! empty( $args['status'] ) && in_array( $args['status'], array( 'pending', 'notified' ), true ) ) {
+			$clauses[] = 'status = %s';
+			$params[]  = $args['status'];
+		}
+
+		if ( ! empty( $args['search'] ) ) {
+			$clauses[] = 'email LIKE %s';
+			$params[]  = '%' . $wpdb->esc_like( $args['search'] ) . '%';
+		}
+
+		$where = $clauses ? 'WHERE ' . implode( ' AND ', $clauses ) : '';
+
+		return array( $where, $params );
+	}
+
+	/**
+	 * Get subscriptions for the admin list and CSV export.
+	 *
+	 * @param array $args {
+	 *     Optional. Query args.
+	 *
+	 *     @type string $status  `pending`, `notified`, or empty for all.
+	 *     @type string $search  Partial email address to match.
+	 *     @type string $orderby One of self::sortable_columns().
+	 *     @type string $order   `ASC` or `DESC`.
+	 *     @type int    $limit   Rows to return; 0 for no limit.
+	 *     @type int    $offset  Rows to skip.
+	 * }
+	 * @return object[]
+	 */
+	public static function query_subscribers( $args = array() ) {
+		global $wpdb;
+
+		$args = wp_parse_args(
+			$args,
+			array(
+				'status'  => '',
+				'search'  => '',
+				'orderby' => 'created_at',
+				'order'   => 'DESC',
+				'limit'   => 20,
+				'offset'  => 0,
+			)
+		);
+
+		$table   = self::table_name();
+		$orderby = in_array( $args['orderby'], self::sortable_columns(), true ) ? $args['orderby'] : 'created_at';
+		$order   = 'ASC' === strtoupper( (string) $args['order'] ) ? 'ASC' : 'DESC';
+
+		list( $where, $params ) = self::build_where( $args );
+
+		// $table, $where, $orderby and $order are built from hardcoded fragments or whitelisted values, never raw input.
+		$sql = "SELECT id, product_id, variation_id, email, status, created_at, notified_at FROM {$table} {$where} ORDER BY {$orderby} {$order}, id DESC";
+
+		if ( absint( $args['limit'] ) > 0 ) {
+			$sql     .= ' LIMIT %d OFFSET %d';
+			$params[] = absint( $args['limit'] );
+			$params[] = absint( $args['offset'] );
+		}
+
+		if ( $params ) {
+			$sql = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+
+		// Admin-only listing of a dedicated table; caching would show stale rows after subscribe/notify/delete.
+		return $wpdb->get_results( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Count subscriptions matching the given filters.
+	 *
+	 * @param array $args Query args (`status`, `search`).
+	 * @return int
+	 */
+	public static function count_subscribers( $args = array() ) {
+		global $wpdb;
+
+		$table = self::table_name();
+
+		list( $where, $params ) = self::build_where( $args );
+
+		$sql = "SELECT COUNT(*) FROM {$table} {$where}";
+
+		if ( $params ) {
+			$sql = $wpdb->prepare( $sql, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		}
+
+		// Admin-only count of a dedicated table; caching would show stale totals.
+		return (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Delete subscriptions by row id.
+	 *
+	 * @param int[] $ids Subscription row ids.
+	 * @return int Number of rows removed.
+	 */
+	public static function delete_by_ids( $ids ) {
+		global $wpdb;
+
+		$ids = array_filter( array_map( 'absint', (array) $ids ) );
+
+		if ( ! $ids ) {
+			return 0;
+		}
+
+		$table        = self::table_name();
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// $placeholders is only a list of %d tokens; the ids are bound by prepare().
+		$result = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"DELETE FROM {$table} WHERE id IN ({$placeholders})", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.UnfinishedPrepare
+				$ids
+			)
+		);
+
+		return $result ? (int) $result : 0;
+	}
 }

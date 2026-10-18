@@ -1,0 +1,346 @@
+<?php
+/**
+ * Admin screen listing subscribers, with bulk delete and CSV export.
+ *
+ * @package StockNotify
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Registers WooCommerce > StockNotify and handles its delete and export actions.
+ */
+class Stocknotify_Subscribers_Page {
+
+	/**
+	 * Menu/page slug.
+	 *
+	 * @var string
+	 */
+	const SLUG = 'stocknotify-subscribers';
+
+	/**
+	 * Capability required to view, delete and export subscribers.
+	 *
+	 * @var string
+	 */
+	const CAPABILITY = 'manage_woocommerce';
+
+	/**
+	 * Rows fetched per query while streaming the CSV export.
+	 *
+	 * @var int
+	 */
+	const EXPORT_BATCH = 500;
+
+	/**
+	 * List table instance, created on page load.
+	 *
+	 * @var Stocknotify_Subscribers_Table|null
+	 */
+	private $table = null;
+
+	/**
+	 * Set up hooks.
+	 */
+	public function __construct() {
+		add_action( 'admin_menu', array( $this, 'register_menu' ) );
+		add_action( 'admin_post_stocknotify_export', array( $this, 'handle_export' ) );
+	}
+
+	/**
+	 * Add the submenu under WooCommerce.
+	 */
+	public function register_menu() {
+		$hook = add_submenu_page(
+			'woocommerce',
+			__( 'StockNotify Subscribers', 'stocknotify' ),
+			__( 'StockNotify', 'stocknotify' ),
+			self::CAPABILITY,
+			self::SLUG,
+			array( $this, 'render' )
+		);
+
+		if ( $hook ) {
+			add_action( 'load-' . $hook, array( $this, 'on_load' ) );
+		}
+	}
+
+	/**
+	 * Build the list table and process delete actions before any output.
+	 */
+	public function on_load() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			return;
+		}
+
+		require_once STOCKNOTIFY_PLUGIN_DIR . 'includes/class-stocknotify-subscribers-table.php';
+
+		$this->table = new Stocknotify_Subscribers_Table();
+		$action      = $this->table->current_action();
+
+		if ( 'delete' === $action ) {
+			$id = isset( $_GET['subscriber'] ) ? absint( wp_unslash( $_GET['subscriber'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- verified below.
+
+			check_admin_referer( 'stocknotify_delete_' . $id );
+
+			$this->redirect_after_delete( Stocknotify_DB::delete_by_ids( array( $id ) ) );
+		}
+
+		if ( 'bulk-delete' === $action ) {
+			check_admin_referer( 'bulk-subscribers' );
+
+			$ids = isset( $_REQUEST['subscriber'] ) ? array_map( 'absint', (array) wp_unslash( $_REQUEST['subscriber'] ) ) : array();
+
+			$this->redirect_after_delete( Stocknotify_DB::delete_by_ids( $ids ) );
+		}
+	}
+
+	/**
+	 * Redirect back to the list with a deleted-count notice.
+	 *
+	 * @param int $deleted Number of rows removed.
+	 */
+	private function redirect_after_delete( $deleted ) {
+		$args = array(
+			'page'    => self::SLUG,
+			'deleted' => (int) $deleted,
+		);
+
+		$status = $this->current_status();
+		if ( $status ) {
+			$args['status'] = $status;
+		}
+
+		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	/**
+	 * Read the status filter from the request (read-only, whitelisted).
+	 *
+	 * @return string `pending`, `notified` or an empty string.
+	 */
+	private function current_status() {
+		$status = isset( $_REQUEST['status'] ) ? sanitize_key( wp_unslash( $_REQUEST['status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+		return in_array( $status, array( 'pending', 'notified' ), true ) ? $status : '';
+	}
+
+	/**
+	 * Read the search term from the request (read-only).
+	 *
+	 * @return string
+	 */
+	private function current_search() {
+		return isset( $_REQUEST['s'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
+	 * Output the page.
+	 */
+	public function render() {
+		if ( ! current_user_can( self::CAPABILITY ) || ! $this->table ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'stocknotify' ), 403 );
+		}
+
+		$status = $this->current_status();
+		$search = $this->current_search();
+
+		$export_url = wp_nonce_url(
+			add_query_arg(
+				array(
+					'action' => 'stocknotify_export',
+					'status' => $status,
+					's'      => $search,
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'stocknotify_export'
+		);
+
+		$deleted = isset( $_GET['deleted'] ) ? absint( wp_unslash( $_GET['deleted'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only count.
+
+		$this->table->prepare_items();
+		?>
+		<div class="wrap">
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'StockNotify Subscribers', 'stocknotify' ); ?></h1>
+			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Export CSV', 'stocknotify' ); ?></a>
+			<hr class="wp-header-end">
+
+			<?php if ( $deleted > 0 ) : ?>
+				<div class="notice notice-success is-dismissible">
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: number of subscriptions deleted. */
+								_n( '%s subscription deleted.', '%s subscriptions deleted.', $deleted, 'stocknotify' ),
+								number_format_i18n( $deleted )
+							)
+						);
+						?>
+					</p>
+				</div>
+			<?php endif; ?>
+
+			<?php $this->table->views(); ?>
+
+			<form method="get">
+				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
+				<?php if ( $status ) : ?>
+					<input type="hidden" name="status" value="<?php echo esc_attr( $status ); ?>" />
+				<?php endif; ?>
+				<?php
+				$this->table->search_box( __( 'Search emails', 'stocknotify' ), 'stocknotify-search' );
+				$this->table->display();
+				?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Stream the current filter as a CSV download.
+	 */
+	public function handle_export() {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to export subscribers.', 'stocknotify' ), 403 );
+		}
+
+		check_admin_referer( 'stocknotify_export' );
+
+		$args = array(
+			'status'  => $this->current_status(),
+			'search'  => $this->current_search(),
+			'orderby' => 'created_at',
+			'order'   => 'DESC',
+			'limit'   => self::EXPORT_BATCH,
+			'offset'  => 0,
+		);
+
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="stocknotify-subscribers-' . gmdate( 'Y-m-d' ) . '.csv"' );
+
+		$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- streaming to the response, not the filesystem.
+
+		// UTF-8 byte order mark so Excel reads accented characters correctly.
+		fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
+
+		fputcsv(
+			$out,
+			array(
+				__( 'Email', 'stocknotify' ),
+				__( 'Product', 'stocknotify' ),
+				__( 'Variation', 'stocknotify' ),
+				__( 'Product ID', 'stocknotify' ),
+				__( 'Variation ID', 'stocknotify' ),
+				__( 'Status', 'stocknotify' ),
+				__( 'Subscribed', 'stocknotify' ),
+				__( 'Notified', 'stocknotify' ),
+			)
+		);
+
+		do {
+			$rows = Stocknotify_DB::query_subscribers( $args );
+
+			foreach ( $rows as $row ) {
+				$item = self::describe_item( (int) $row->product_id, (int) $row->variation_id );
+
+				fputcsv(
+					$out,
+					array_map(
+						array( __CLASS__, 'csv_safe' ),
+						array(
+							$row->email,
+							$item['product'],
+							$item['variation'],
+							(int) $row->product_id,
+							(int) $row->variation_id,
+							$row->status,
+							self::format_date( $row->created_at ),
+							self::format_date( $row->notified_at ),
+						)
+					)
+				);
+			}
+
+			$args['offset'] += self::EXPORT_BATCH;
+		} while ( count( $rows ) === self::EXPORT_BATCH );
+
+		fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		exit;
+	}
+
+	/**
+	 * Neutralise spreadsheet formula injection in a CSV cell.
+	 *
+	 * Cells starting with = + - @ tab or CR can be executed as formulas by
+	 * Excel and similar tools, so they are prefixed with a single quote.
+	 *
+	 * @param mixed $value Cell value.
+	 * @return mixed
+	 */
+	public static function csv_safe( $value ) {
+		if ( is_string( $value ) && '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+			return "'" . $value;
+		}
+
+		return $value;
+	}
+
+	/**
+	 * Describe the product and variation a subscription points at.
+	 *
+	 * @param int $product_id   Product (or parent product) ID.
+	 * @param int $variation_id Variation ID, or 0.
+	 * @return array {
+	 *     @type string $product   Product title (plain text).
+	 *     @type string $variation Variation attributes, or an empty string.
+	 *     @type string $edit_url  Edit link, or an empty string if the product is gone.
+	 * }
+	 */
+	public static function describe_item( $product_id, $variation_id ) {
+		$product = wc_get_product( $product_id );
+
+		if ( ! $product ) {
+			return array(
+				/* translators: %d: product ID. */
+				'product'   => sprintf( __( 'Deleted product #%d', 'stocknotify' ), $product_id ),
+				'variation' => '',
+				'edit_url'  => '',
+			);
+		}
+
+		$variation = '';
+		if ( $variation_id ) {
+			$variation_product = wc_get_product( $variation_id );
+			if ( $variation_product ) {
+				$variation = wp_strip_all_tags( wc_get_formatted_variation( $variation_product, true ) );
+			}
+		}
+
+		return array(
+			'product'   => wp_strip_all_tags( $product->get_name() ),
+			'variation' => $variation,
+			'edit_url'  => (string) get_edit_post_link( $product_id, 'raw' ),
+		);
+	}
+
+	/**
+	 * Format a stored UTC datetime in the site's timezone.
+	 *
+	 * @param string|null $gmt MySQL datetime in UTC, or null.
+	 * @return string Empty string when there is no date.
+	 */
+	public static function format_date( $gmt ) {
+		if ( empty( $gmt ) || '0000-00-00 00:00:00' === $gmt ) {
+			return '';
+		}
+
+		$timestamp = strtotime( $gmt . ' UTC' );
+
+		return $timestamp ? wp_date( 'Y-m-d H:i', $timestamp ) : '';
+	}
+}

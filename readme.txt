@@ -20,7 +20,7 @@ StockNotify adds a "Notify me when this product is back in stock" form to WooCom
 2. A customer enters their email address on the product page.
 3. The product comes back in stock.
 4. The customer receives an email notification.
-5. Store owners can track who subscribed and who was notified. *(planned for a future release)*
+5. Store owners can track who subscribed and who was notified under WooCommerce > StockNotify.
 
 **Features:**
 
@@ -29,6 +29,7 @@ StockNotify adds a "Notify me when this product is back in stock" form to WooCom
 * Support for variable products, with the form appearing automatically for the selected out-of-stock variation.
 * AJAX submission with no page reload.
 * Duplicate-subscription protection and per-IP rate limiting.
+* A "StockNotify" screen under WooCommerce to browse subscribers, filter by Pending or Notified, search by email, delete, and export to CSV.
 * A "Waitlist" column on the WooCommerce Products list showing how many customers are waiting.
 * WordPress privacy tools support (personal data export and erase).
 * Automatic "back in stock" email sent to every pending subscriber as soon as a product or variation returns to stock.
@@ -61,7 +62,7 @@ Yes. It's a normal WooCommerce email, so it appears under WooCommerce > Settings
 
 = Where are subscriptions stored? =
 
-In a dedicated database table (`{prefix}stocknotify_subscribers`) created on activation, separate from WooCommerce's own tables. An admin screen to browse subscribers is planned for a future release.
+In a dedicated database table (`{prefix}stocknotify_subscribers`) created on activation, separate from WooCommerce's own tables. You can browse, search, delete and export them to CSV under WooCommerce > StockNotify.
 
 == Screenshots ==
 
@@ -69,6 +70,10 @@ In a dedicated database table (`{prefix}stocknotify_subscribers`) created on act
 2. "Waitlist" column on the Products list showing how many customers are waiting for each product.
 
 == Changelog ==
+
+= Unreleased =
+* New: WooCommerce > StockNotify screen to view subscribers with search, status filters, sorting, delete and bulk delete.
+* New: Export subscribers to CSV (respects the current filter; protected against spreadsheet formula injection).
 
 = 1.1.0 =
 * New: "Waitlist" column on the WooCommerce Products list showing the number of customers waiting for each product (including its variations). Visible only to users who can edit products.
