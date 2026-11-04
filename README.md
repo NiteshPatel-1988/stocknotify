@@ -73,3 +73,43 @@ languages/           Translation template (.pot)
 ## Roadmap
 
 - Double opt-in confirmation email.
+stocknotify/
+├── stocknotify.php            Plugin header and bootstrap
+├── uninstall.php              Removes the table and options
+├── includes/
+│   ├── class-stocknotify.php            Wires up the feature classes
+│   ├── class-stocknotify-db.php         Subscriptions table access
+│   ├── class-stocknotify-ajax.php       Subscribe request handling
+│   ├── class-stocknotify-public.php     Front-end assets and form placement
+│   ├── class-stocknotify-notifier.php   Stock change detection and cron sending
+│   ├── class-stocknotify-email.php      WooCommerce email class
+│   ├── class-stocknotify-admin.php      Waitlist column on the Products list
+│   └── class-stocknotify-privacy.php    Privacy export and erase
+├── templates/                 Front-end form and email templates
+└── frontend/                  CSS and JavaScript
+```
+
+## Security
+
+- Subscribe requests are nonce-checked, sanitized, rate limited and only accepted for published products.
+- All database access uses `$wpdb->prepare()` or `$wpdb` helper methods.
+- All output is escaped.
+- The admin column is only shown to users with the `edit_products` capability.
+
+## Known limitations
+
+- If **WooCommerce > Settings > Products > Inventory > Hide out of stock items from the catalog** is enabled, WooCommerce treats out-of-stock variations as unavailable, so the form does not appear for them.
+- Block-based product templates may not fire the classic WooCommerce hooks this plugin uses for form placement.
+- The notification email has no unsubscribe link. It is sent once per subscription.
+
+## Changelog
+
+See [readme.txt](readme.txt) for the full changelog.
+
+## License
+
+GPL v2 or later. See [LICENSE](https://www.gnu.org/licenses/gpl-2.0.html).
+
+## Author
+
+[NitsPatel](https://github.com/NiteshPatel-1988)
