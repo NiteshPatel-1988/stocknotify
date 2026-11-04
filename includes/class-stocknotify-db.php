@@ -165,6 +165,29 @@ class Stocknotify_DB {
 	}
 
 	/**
+	 * Look up the email address of a subscription.
+	 *
+	 * @param int $id Subscription row id.
+	 * @return string Empty string when the row does not exist.
+	 */
+	public static function get_email_by_id( $id ) {
+		global $wpdb;
+
+		$table = self::table_name();
+
+		// Table name is derived from $wpdb->prefix + a hardcoded constant, not user input.
+		// A one-off lookup keyed by primary key, on a dedicated table with no core caching API.
+		$email = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"SELECT email FROM {$table} WHERE id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$id
+			)
+		);
+
+		return $email ? (string) $email : '';
+	}
+
+	/**
 	 * Get every subscription stored for an email address (privacy export).
 	 *
 	 * @param string $email Subscriber email address.
@@ -334,6 +357,28 @@ class Stocknotify_DB {
 
 		// Admin-only count of a dedicated table; caching would show stale totals.
 		return (int) $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Rank products and variations by how many customers are waiting.
+	 *
+	 * @param int $limit Maximum rows to return.
+	 * @param int $days  Window, in days, for the recently-notified count.
+	 * @return object[] Rows with `product_id`, `variation_id`, `waiting`, `oldest` (UTC) and `notified_recent`.
+	 */
+	public static function get_demand( $limit = 50, $days = 30 ) {
+		global $wpdb;
+
+		$table = self::table_name();
+		$since = gmdate( 'Y-m-d H:i:s', time() - ( absint( $days ) * DAY_IN_SECONDS ) );
+
+		// Admin-only report on a dedicated table; caching would show stale demand after subscribe/notify.
+		// $table is $wpdb->prefix plus a hardcoded constant; the date and limit are bound by prepare().
+		$sql = "SELECT product_id, variation_id, SUM( status = 'pending' ) AS waiting, MIN( CASE WHEN status = 'pending' THEN created_at END ) AS oldest, SUM( status = 'notified' AND notified_at >= %s ) AS notified_recent FROM {$table} GROUP BY product_id, variation_id HAVING waiting > 0 ORDER BY waiting DESC, oldest ASC LIMIT %d"; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare( $sql, $since, absint( $limit ) ) // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		);
 	}
 
 	/**

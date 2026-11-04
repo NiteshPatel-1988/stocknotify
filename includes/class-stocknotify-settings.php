@@ -41,6 +41,7 @@ class Stocknotify_Settings {
 	public static function defaults() {
 		return array(
 			'auto_placement'  => 1,
+			'prefill_email'   => 1,
 			'heading'         => __( 'Notify me when this product is back in stock', 'stocknotify' ),
 			'placeholder'     => __( 'Enter your email', 'stocknotify' ),
 			'button_text'     => __( 'Notify Me', 'stocknotify' ),
@@ -64,7 +65,7 @@ class Stocknotify_Settings {
 		$saved = get_option( self::OPTION, array() );
 
 		// The checkbox is stored as 0/1, so "0" is a real value; text settings fall back when empty.
-		if ( 'auto_placement' === $key ) {
+		if ( in_array( $key, array( 'auto_placement', 'prefill_email' ), true ) ) {
 			return is_array( $saved ) && array_key_exists( $key, $saved ) ? (int) (bool) $saved[ $key ] : $defaults[ $key ];
 		}
 
@@ -167,6 +168,19 @@ class Stocknotify_Settings {
 			)
 		);
 
+		add_settings_field(
+			'prefill_email',
+			__( 'Prefill email', 'stocknotify' ),
+			array( $this, 'render_checkbox' ),
+			self::SLUG,
+			'stocknotify_form',
+			array(
+				'key'         => 'prefill_email',
+				'label'       => __( 'Prefill the email field for logged-in customers', 'stocknotify' ),
+				'description' => __( 'Uses the customer\'s billing email, or their account email if none is saved.', 'stocknotify' ),
+			)
+		);
+
 		$text_fields = array(
 			'heading'         => __( 'Heading', 'stocknotify' ),
 			'placeholder'     => __( 'Email placeholder', 'stocknotify' ),
@@ -203,6 +217,7 @@ class Stocknotify_Settings {
 		$defaults = self::defaults();
 		$clean    = array(
 			'auto_placement' => empty( $input['auto_placement'] ) ? 0 : 1,
+			'prefill_email'  => empty( $input['prefill_email'] ) ? 0 : 1,
 		);
 
 		foreach ( array( 'heading', 'placeholder', 'button_text', 'success_message' ) as $key ) {

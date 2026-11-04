@@ -81,6 +81,7 @@ class Stocknotify {
 		new Stocknotify_Ajax();
 		new Stocknotify_Public();
 		new Stocknotify_Notifier();
+		new Stocknotify_Unsubscribe();
 
 		if ( is_admin() ) {
 			new Stocknotify_Admin();

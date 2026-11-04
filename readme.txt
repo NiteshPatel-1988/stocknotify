@@ -4,7 +4,7 @@ Tags: woocommerce, back in stock, stock notification, out of stock, email notifi
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,9 @@ StockNotify adds a "Notify me when this product is back in stock" form to WooCom
 * A "StockNotify" screen under WooCommerce to browse subscribers, filter by Pending or Notified, search by email, delete, and export to CSV.
 * A Settings tab (WooCommerce > StockNotify > Settings) to edit the form heading, placeholder, button text and success message.
 * A "Back in Stock Notify" block and a `[stocknotify]` shortcode to place the form anywhere, including block themes.
+* A "Demand" tab that ranks products by how many customers are waiting, with a per-variation breakdown for variable products.
+* An unsubscribe link (and one-click List-Unsubscribe header) in every notification email.
+* The email field is prefilled for logged-in customers (can be turned off in Settings).
 * A "Waitlist" column on the WooCommerce Products list showing how many customers are waiting.
 * WordPress privacy tools support (personal data export and erase).
 * Automatic "back in stock" email sent to every pending subscriber as soon as a product or variation returns to stock.
@@ -66,19 +69,33 @@ Yes. It's a normal WooCommerce email, so it appears under WooCommerce > Settings
 
 Turn off "Show the form automatically on product pages" under WooCommerce > StockNotify > Settings, then add the "Back in Stock Notify" block in the editor or the Site Editor, or use the `[stocknotify]` shortcode (`[stocknotify product_id="123"]` for a specific product). The form only appears for out-of-stock products.
 
+= How does unsubscribing work? =
+
+Every notification email contains an unsubscribe link, and supporting mail clients show their own unsubscribe button. The link opens a confirmation page; confirming removes that email address from every waiting list and deletes its stored subscriptions. Links are signed, so they cannot be forged for someone else's address.
+
+= Which products need restocking first? =
+
+Open WooCommerce > StockNotify > Demand. Products are ranked by the number of customers waiting. For variable products, each out-of-stock variation with waiting customers is listed under its parent with its own count and stock status.
+
 = Where are subscriptions stored? =
 
-In a dedicated database table (`{prefix}stocknotify_subscribers`) created on activation, separate from WooCommerce's own tables. You can browse, search, delete and export them to CSV under WooCommerce > StockNotify.
+In a dedicated database table created on activation, separate from WooCommerce's own tables. You can browse, search, delete and export them to CSV under WooCommerce > StockNotify.
 
 == Screenshots ==
 
 1. Subscription form on an out-of-stock product page.
 2. "Waitlist" column on the Products list showing how many customers are waiting for each product.
 3. Subscribers tab under WooCommerce > StockNotify, with search, Pending/Notified filters, bulk delete and CSV export.
-4. Settings tab to customize the form text and turn automatic placement on or off.
+4. Settings tab to customize the form text, prefill the email and turn automatic placement on or off.
 5. "Back in Stock Notify" block in the block editor.
+6. Demand tab ranking products and variations by customers waiting.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: Demand tab under WooCommerce > StockNotify ranking products by customers waiting, with longest wait, recent notifications and stock status. Variable products show each waiting variation under its parent.
+* New: Unsubscribe link in every notification email, plus one-click List-Unsubscribe headers. Links are signed (HMAC), require confirmation, and remove the address from all waiting lists.
+* New: The email field is prefilled for logged-in customers (billing email, else account email), with a setting to turn it off.
 
 = 1.2.0 =
 * New: WooCommerce > StockNotify screen with a Subscribers tab to view subscribers, search by email, filter by Pending or Notified, sort, delete and bulk delete.
@@ -107,6 +124,9 @@ In a dedicated database table (`{prefix}stocknotify_subscribers`) created on act
 * Automatic email notification, sent to subscribers when a product or variation comes back in stock.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Adds a Demand tab, an unsubscribe link in notification emails and email prefill for logged-in customers. If your theme overrides the email templates, copy the updated templates to show the unsubscribe link.
 
 = 1.2.0 =
 Adds a Subscribers screen with CSV export, a Settings tab, and a block and shortcode for placing the form. Safe to update; the form looks and behaves the same until you change a setting.

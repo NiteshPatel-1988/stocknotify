@@ -34,4 +34,8 @@ if ( $additional_content ) {
 	echo esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";
 }
 
+if ( ! empty( $email->unsubscribe_url ) ) {
+	echo esc_html__( 'Unsubscribe from back-in-stock emails:', 'stocknotify' ) . ' ' . esc_url_raw( $email->unsubscribe_url ) . "\n\n";
+}
+
 echo "----------------------------------------\n";

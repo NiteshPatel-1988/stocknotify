@@ -34,6 +34,27 @@ class Stocknotify_Subscribers_Page {
 	const EXPORT_BATCH = 500;
 
 	/**
+	 * Products shown on the Demand tab.
+	 *
+	 * @var int
+	 */
+	const DEMAND_LIMIT = 50;
+
+	/**
+	 * Product/variation rows fetched before grouping by product.
+	 *
+	 * @var int
+	 */
+	const DEMAND_ROWS = 500;
+
+	/**
+	 * Days counted for "recently notified" on the Demand tab.
+	 *
+	 * @var int
+	 */
+	const DEMAND_DAYS = 30;
+
+	/**
 	 * List table instance, created on page load.
 	 *
 	 * @var Stocknotify_Subscribers_Table|null
@@ -74,7 +95,7 @@ class Stocknotify_Subscribers_Page {
 			return;
 		}
 
-		if ( 'settings' === $this->current_tab() ) {
+		if ( 'subscribers' !== $this->current_tab() ) {
 			return;
 		}
 
@@ -121,14 +142,147 @@ class Stocknotify_Subscribers_Page {
 	}
 
 	/**
-	 * Current tab: `subscribers` (default) or `settings`.
+	 * Current tab: `subscribers` (default), `demand` or `settings`.
 	 *
 	 * @return string
 	 */
 	private function current_tab() {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-		return 'settings' === $tab ? 'settings' : 'subscribers';
+		return in_array( $tab, array( 'demand', 'settings' ), true ) ? $tab : 'subscribers';
+	}
+
+	/**
+	 * Output the Demand tab: products ranked by customers waiting.
+	 */
+	private function render_demand_tab() {
+		$rows = Stocknotify_DB::get_demand( self::DEMAND_ROWS, self::DEMAND_DAYS );
+
+		// Group variation rows under their parent product; simple products are a group of one.
+		$groups = array();
+		foreach ( $rows as $row ) {
+			$pid = (int) $row->product_id;
+
+			if ( ! isset( $groups[ $pid ] ) ) {
+				$groups[ $pid ] = array(
+					'waiting'   => 0,
+					'notified'  => 0,
+					'oldest'    => '',
+					'own'       => null,
+					'variation' => array(),
+				);
+			}
+
+			$groups[ $pid ]['waiting']  += (int) $row->waiting;
+			$groups[ $pid ]['notified'] += (int) $row->notified_recent;
+
+			if ( $row->oldest && ( '' === $groups[ $pid ]['oldest'] || $row->oldest < $groups[ $pid ]['oldest'] ) ) {
+				$groups[ $pid ]['oldest'] = $row->oldest;
+			}
+
+			if ( (int) $row->variation_id ) {
+				$groups[ $pid ]['variation'][] = $row;
+			} else {
+				$groups[ $pid ]['own'] = $row;
+			}
+		}
+
+		uasort(
+			$groups,
+			function ( $a, $b ) {
+				return $b['waiting'] <=> $a['waiting'];
+			}
+		);
+		$groups = array_slice( $groups, 0, self::DEMAND_LIMIT, true );
+
+		if ( ! $groups ) {
+			echo '<p>' . esc_html__( 'No customers are waiting for a product right now.', 'stocknotify' ) . '</p>';
+			return;
+		}
+
+		echo '<p>' . esc_html__( 'Products and variations ranked by the number of customers waiting for them. Restock the top of this list first.', 'stocknotify' ) . '</p>';
+		?>
+		<table class="widefat striped">
+			<thead>
+				<tr>
+					<th scope="col"><?php esc_html_e( 'Product', 'stocknotify' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Waiting', 'stocknotify' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Longest wait', 'stocknotify' ); ?></th>
+					<th scope="col">
+						<?php
+						/* translators: %d: number of days. */
+						echo esc_html( sprintf( __( 'Notified (last %d days)', 'stocknotify' ), self::DEMAND_DAYS ) );
+						?>
+					</th>
+					<th scope="col"><?php esc_html_e( 'Stock', 'stocknotify' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( $groups as $product_id => $group ) : ?>
+					<?php
+					$item     = self::describe_item( $product_id, 0 );
+					$is_var   = ! empty( $group['variation'] );
+					$oldest   = $group['oldest'] ? strtotime( $group['oldest'] . ' UTC' ) : 0;
+					$parent   = wc_get_product( $product_id );
+					$stock_tx = '&mdash;';
+
+					if ( $parent && ! $is_var ) {
+						$stock_tx = esc_html( $parent->is_in_stock() ? __( 'In stock', 'stocknotify' ) : __( 'Out of stock', 'stocknotify' ) );
+					} elseif ( $is_var ) {
+						$out = 0;
+						foreach ( $group['variation'] as $var_row ) {
+							$var_obj = wc_get_product( (int) $var_row->variation_id );
+							if ( $var_obj && ! $var_obj->is_in_stock() ) {
+								++$out;
+							}
+						}
+						/* translators: %s: number of variations. */
+						$stock_tx = esc_html( sprintf( _n( '%s variation out of stock', '%s variations out of stock', $out, 'stocknotify' ), number_format_i18n( $out ) ) );
+					}
+					?>
+					<tr>
+						<td>
+							<?php if ( $item['edit_url'] ) : ?>
+								<a href="<?php echo esc_url( $item['edit_url'] ); ?>"><strong><?php echo esc_html( $item['product'] ); ?></strong></a>
+							<?php else : ?>
+								<strong><?php echo esc_html( $item['product'] ); ?></strong>
+							<?php endif; ?>
+							<?php if ( $is_var ) : ?>
+								<br /><span class="description"><?php esc_html_e( 'Variable product', 'stocknotify' ); ?></span>
+							<?php endif; ?>
+						</td>
+						<td><strong><?php echo esc_html( number_format_i18n( $group['waiting'] ) ); ?></strong></td>
+						<td><?php echo $oldest ? esc_html( human_time_diff( $oldest ) ) : '&mdash;'; ?></td>
+						<td><?php echo esc_html( number_format_i18n( $group['notified'] ) ); ?></td>
+						<td><?php echo $stock_tx; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above or a static entity. ?></td>
+					</tr>
+					<?php foreach ( $group['variation'] as $var_row ) : ?>
+						<?php
+						$var_item   = self::describe_item( $product_id, (int) $var_row->variation_id );
+						$var_obj    = wc_get_product( (int) $var_row->variation_id );
+						$var_oldest = $var_row->oldest ? strtotime( $var_row->oldest . ' UTC' ) : 0;
+						$var_label  = $var_item['variation'] ? $var_item['variation'] : sprintf( /* translators: %d: variation ID. */ __( 'Variation #%d', 'stocknotify' ), (int) $var_row->variation_id );
+						?>
+						<tr>
+							<td style="padding-left:2em;">&#8627; <?php echo esc_html( $var_label ); ?></td>
+							<td><?php echo esc_html( number_format_i18n( (int) $var_row->waiting ) ); ?></td>
+							<td><?php echo $var_oldest ? esc_html( human_time_diff( $var_oldest ) ) : '&mdash;'; ?></td>
+							<td><?php echo esc_html( number_format_i18n( (int) $var_row->notified_recent ) ); ?></td>
+							<td>
+								<?php
+								if ( ! $var_obj ) {
+									echo '&mdash;';
+								} else {
+									echo esc_html( $var_obj->is_in_stock() ? __( 'In stock', 'stocknotify' ) : __( 'Out of stock', 'stocknotify' ) );
+								}
+								?>
+							</td>
+						</tr>
+					<?php endforeach; ?>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php
 	}
 
 	/**
@@ -140,6 +294,7 @@ class Stocknotify_Subscribers_Page {
 		$base = admin_url( 'admin.php?page=' . self::SLUG );
 		$tabs = array(
 			'subscribers' => array( __( 'Subscribers', 'stocknotify' ), $base ),
+			'demand'      => array( __( 'Demand', 'stocknotify' ), add_query_arg( 'tab', 'demand', $base ) ),
 			'settings'    => array( __( 'Settings', 'stocknotify' ), add_query_arg( 'tab', 'settings', $base ) ),
 		);
 
@@ -186,12 +341,18 @@ class Stocknotify_Subscribers_Page {
 
 		$tab = $this->current_tab();
 
-		if ( 'settings' === $tab ) {
+		if ( 'subscribers' !== $tab ) {
 			?>
 			<div class="wrap">
 				<h1><?php esc_html_e( 'StockNotify', 'stocknotify' ); ?></h1>
 				<?php $this->render_tabs( $tab ); ?>
-				<?php Stocknotify_Settings::render_tab(); ?>
+				<?php
+				if ( 'demand' === $tab ) {
+					$this->render_demand_tab();
+				} else {
+					Stocknotify_Settings::render_tab();
+				}
+				?>
 			</div>
 			<?php
 			return;

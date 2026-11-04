@@ -58,4 +58,12 @@ if ( $additional_content ) {
 	echo wp_kses_post( wpautop( wptexturize( $additional_content ) ) );
 }
 
+if ( ! empty( $email->unsubscribe_url ) ) :
+	?>
+	<p style="font-size: 12px; color: #777777;">
+		<a href="<?php echo esc_url( $email->unsubscribe_url ); ?>"><?php esc_html_e( 'Unsubscribe from back-in-stock emails', 'stocknotify' ); ?></a>
+	</p>
+	<?php
+endif;
+
 do_action( 'woocommerce_email_footer', $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- this fires WooCommerce's own existing hook, not a new one defined here.

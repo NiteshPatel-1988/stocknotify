@@ -20,6 +20,14 @@ if ( ! $stocknotify_product_id ) {
 	return;
 }
 
+$stocknotify_prefill = '';
+
+if ( Stocknotify_Settings::get( 'prefill_email' ) && is_user_logged_in() ) {
+	$stocknotify_user    = wp_get_current_user();
+	$stocknotify_billing = sanitize_email( (string) get_user_meta( $stocknotify_user->ID, 'billing_email', true ) );
+	$stocknotify_prefill = is_email( $stocknotify_billing ) ? $stocknotify_billing : sanitize_email( $stocknotify_user->user_email );
+}
+
 $stocknotify_wrap_classes = 'stocknotify-form-wrap';
 
 if ( $stocknotify_hidden ) {
@@ -51,6 +59,7 @@ if ( $stocknotify_hidden ) {
 			type="email"
 			id="<?php echo esc_attr( $stocknotify_email_id ); ?>"
 			class="stocknotify-email"
+			value="<?php echo esc_attr( $stocknotify_prefill ); ?>"
 			placeholder="<?php echo esc_attr( Stocknotify_Settings::get( 'placeholder' ) ); ?>"
 		/>
 

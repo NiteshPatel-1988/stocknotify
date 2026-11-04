@@ -31,6 +31,29 @@ class Stocknotify_Email extends WC_Email {
 	public $template_path;
 
 	/**
+	 * Signed unsubscribe link for the current recipient (empty in previews).
+	 *
+	 * @var string
+	 */
+	public $unsubscribe_url = '';
+
+	/**
+	 * Add one-click List-Unsubscribe headers so mail clients show their own unsubscribe button.
+	 *
+	 * @return string
+	 */
+	public function get_headers() {
+		$headers = parent::get_headers();
+
+		if ( $this->unsubscribe_url ) {
+			$headers .= 'List-Unsubscribe: <' . esc_url_raw( $this->unsubscribe_url ) . ">\r\n";
+			$headers .= "List-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n";
+		}
+
+		return $headers;
+	}
+
+	/**
 	 * Set up the email defaults.
 	 */
 	public function __construct() {
@@ -63,11 +86,13 @@ class Stocknotify_Email extends WC_Email {
 	 *
 	 * @param string     $recipient_email Subscriber email address.
 	 * @param WC_Product $product         The product (or variation) that is back in stock.
+	 * @param int        $subscription_id Subscription row id, used to build the unsubscribe link.
 	 * @return bool Whether the email was sent.
 	 */
-	public function trigger( $recipient_email, $product ) {
-		$this->object    = $product;
-		$this->recipient = $recipient_email;
+	public function trigger( $recipient_email, $product, $subscription_id = 0 ) {
+		$this->object          = $product;
+		$this->recipient       = $recipient_email;
+		$this->unsubscribe_url = $subscription_id ? Stocknotify_Unsubscribe::get_url( $subscription_id, $recipient_email ) : '';
 
 		if ( ! $this->get_recipient() || ! $this->is_enabled() ) {
 			return false;
