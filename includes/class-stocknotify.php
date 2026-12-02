@@ -77,6 +77,16 @@ class Stocknotify {
 			Stocknotify_Activator::activate();
 		}
 
+		// RestockRadar (the full version of this plugin) is running and in charge: sit out,
+		// so shoppers never see two sign-up boxes or get two emails. The saved list is kept.
+		if ( Stocknotify_Compat::is_paused() ) {
+			if ( is_admin() ) {
+				new Stocknotify_Compat();
+			}
+
+			return;
+		}
+
 		new Stocknotify_Privacy();
 		new Stocknotify_Ajax();
 		new Stocknotify_Public();

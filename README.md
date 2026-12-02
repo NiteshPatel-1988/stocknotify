@@ -4,7 +4,7 @@ Let customers subscribe for an email alert when an out-of-stock WooCommerce prod
 
 | | |
 |---|---|
-| Version | 1.3.0 |
+| Version | 1.3.1 |
 | Requires WordPress | 6.2+ |
 | Tested up to | 7.1 |
 | Requires PHP | 7.4+ |
@@ -32,6 +32,7 @@ Let customers subscribe for an email alert when an out-of-stock WooCommerce prod
 - Signed unsubscribe link and one-click List-Unsubscribe headers in every notification email.
 - Email field prefilled for logged-in customers (optional setting).
 - WordPress privacy tools support (personal data export and erase).
+- Pauses itself while the full version, RestockRadar, is running and in charge, so shoppers never see two sign-up boxes or get two emails. The saved list is kept.
 - Automatic "back in stock" email to every pending subscriber, sent via WP-Cron so saving a product or processing an order is never slowed down.
 - The email is a standard WooCommerce email, editable under **WooCommerce > Settings > Emails**.
 
@@ -84,6 +85,7 @@ stocknotify/
 │   ├── class-stocknotify-notifier.php   Stock change detection and cron sending
 │   ├── class-stocknotify-email.php      WooCommerce email class
 │   ├── class-stocknotify-admin.php      Waitlist column on the Products list
+│   ├── class-stocknotify-compat.php     Pauses the plugin while RestockRadar is in charge
 │   └── class-stocknotify-privacy.php    Privacy export and erase
 ├── templates/                 Front-end form and email templates
 └── frontend/                  CSS and JavaScript
@@ -100,7 +102,8 @@ stocknotify/
 
 - If **WooCommerce > Settings > Products > Inventory > Hide out of stock items from the catalog** is enabled, WooCommerce treats out-of-stock variations as unavailable, so the form does not appear for them.
 - Block-based product templates may not fire the classic WooCommerce hooks this plugin uses for form placement.
-- The notification email has no unsubscribe link. It is sent once per subscription.
+- Each subscriber is emailed only once per subscription.
+- While RestockRadar is in charge, StockNotify is paused. It cannot be used at the same time; deactivate RestockRadar to use StockNotify again.
 
 ## Changelog
 

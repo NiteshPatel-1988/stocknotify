@@ -4,7 +4,7 @@ Tags: woocommerce, back in stock, stock notification, out of stock, email notifi
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,10 @@ Every notification email contains an unsubscribe link, and supporting mail clien
 
 Open WooCommerce > StockNotify > Demand. Products are ranked by the number of customers waiting. For variable products, each out-of-stock variation with waiting customers is listed under its parent with its own count and stock status.
 
+= Can I use StockNotify and RestockRadar together? =
+
+Only one of them runs at a time, so shoppers never see two sign-up boxes or get two emails. RestockRadar is the full version of this plugin. If RestockRadar is running and in charge, StockNotify pauses itself: it adds no form and sends no emails, and a notice on the Plugins screen explains why. Your saved waiting list is kept, and RestockRadar can move it across in one click (Back in Stock > Settings > Moving from StockNotify). If you switch on RestockRadar while StockNotify is running, RestockRadar is the one that waits, and offers a "Switch to RestockRadar" button that moves your list and switches StockNotify off.
+
 = Where are subscriptions stored? =
 
 In a dedicated database table created on activation, separate from WooCommerce's own tables. You can browse, search, delete and export them to CSV under WooCommerce > StockNotify.
@@ -91,6 +95,9 @@ In a dedicated database table created on activation, separate from WooCommerce's
 6. Demand tab ranking products and variations by customers waiting.
 
 == Changelog ==
+
+= 1.3.1 =
+* New: StockNotify now pauses itself while RestockRadar (the full version of this plugin) is running and in charge, so shoppers never see two sign-up boxes or get two emails. A notice on the Plugins screen explains why. Your saved waiting list is untouched.
 
 = 1.3.0 =
 * New: Demand tab under WooCommerce > StockNotify ranking products by customers waiting, with longest wait, recent notifications and stock status. Variable products show each waiting variation under its parent.
@@ -124,6 +131,9 @@ In a dedicated database table created on activation, separate from WooCommerce's
 * Automatic email notification, sent to subscribers when a product or variation comes back in stock.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Safe to update. Only matters if you also use RestockRadar: StockNotify now pauses itself while RestockRadar is running, so customers never see two sign-up boxes or get two emails.
 
 = 1.3.0 =
 Adds a Demand tab, an unsubscribe link in notification emails and email prefill for logged-in customers. If your theme overrides the email templates, copy the updated templates to show the unsubscribe link.
